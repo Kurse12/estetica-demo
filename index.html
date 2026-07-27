@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  `forzar-movimiento` desactiva el respeto por `prefers-reduced-motion` en las
+  animaciones de CSS. Es el equivalente de RESPETAR_MOVIMIENTO_REDUCIDO=false en
+  src/config.ts, y se cambia junto con esa constante.
+  ⚠️ Al pasar a producción: quitar esta clase y poner el flag en `true`.
+-->
+<html lang="es-AR" class="forzar-movimiento">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#ffffff" />
+    <!--
+      Marca que hay JS antes del primer pintado. Los elementos animados llegan
+      con opacity:0 desde el prerender; si el JS no corre, la regla `html:not(.js)`
+      de index.css los devuelve a la vista en vez de dejar la página en blanco.
+    -->
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <!--head-->
+  </head>
+  <body>
+    <div id="root"><!--app--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

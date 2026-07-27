@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+
+/**
+ * Tokens de diseño.
+ *
+ * Deliberadamente sobrios: esta es la base funcional. Cuando encaremos la
+ * estética, el 90% del trabajo pasa por acá — cambiar estos valores repinta
+ * todo el sitio sin tocar un solo componente.
+ */
+@theme {
+  --color-marca-50: oklch(0.97 0.015 20);
+  --color-marca-100: oklch(0.94 0.03 20);
+  --color-marca-200: oklch(0.88 0.055 20);
+  --color-marca-300: oklch(0.8 0.08 20);
+  --color-marca-400: oklch(0.71 0.1 20);
+  --color-marca-500: oklch(0.63 0.12 20);
+  --color-marca-600: oklch(0.55 0.115 20);
+  --color-marca-700: oklch(0.46 0.095 20);
+  --color-marca-800: oklch(0.37 0.07 20);
+  --color-marca-900: oklch(0.28 0.05 20);
+
+  --color-tinta: oklch(0.22 0.008 60);
+  --color-tinta-suave: oklch(0.48 0.008 60);
+  --color-papel: oklch(0.99 0.004 80);
+  --color-papel-alt: oklch(0.96 0.008 70);
+  --color-borde: oklch(0.9 0.006 70);
+
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-suave: 0.5rem;
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    /* Lenis maneja el scroll suave; sin esto el nativo pelea con la librería. */
+    scroll-behavior: auto;
+  }
+
+  body {
+    @apply bg-papel text-tinta font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+
+  /*
+   * Red de seguridad sin JS.
+   *
+   * Motion serializa su estado inicial (opacity:0, transform) en el HTML
+   * prerenderizado. Si el JS no llega a ejecutarse, nadie lo revierte y el
+   * contenido queda invisible. El `!important` gana sobre el estilo inline.
+   */
+  html:not(.js) [data-animar],
+  html:not(.js) [data-animar] * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  /*
+   * Respetamos a quien pidió menos movimiento.
+   *
+   * `html.forzar-movimiento` desactiva esta regla: es el interruptor de la demo,
+   * gemelo de RESPETAR_MOVIMIENTO_REDUCIDO en src/config.ts. Los dos se cambian
+   * juntos al pasar a producción.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.forzar-movimiento) *,
+    html:not(.forzar-movimiento) *::before,
+    html:not(.forzar-movimiento) *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Foco visible y consistente en todo lo interactivo. */
+  .focus-anillo {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-600;
+  }
+
+  /*
+   * Texto partido por SplitText. La máscara que recorta las líneas la genera el
+   * plugin (`mask: 'lines'`); acá solo evitamos que los descendentes de letras
+   * como la "g" queden cortados por el borde del recorte.
+   */
+  .sr-split-linea,
+  .sr-split-palabra {
+    padding-bottom: 0.12em;
+  }
+
+  /*
+   * Acercamiento de foto al pasar el cursor sobre la tarjeta contenedora.
+   * Va como clase y no como utilidades sueltas porque necesita el mismo guarda
+   * de `forzar-movimiento` que el resto de las animaciones de CSS.
+   */
+  .zoom-hover {
+    @apply transition-transform duration-700 ease-out;
+  }
+
+  .group:hover .zoom-hover {
+    @apply scale-105;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.forzar-movimiento) .zoom-hover {
+      transition: none;
+    }
+
+    html:not(.forzar-movimiento) .group:hover .zoom-hover {
+      transform: none;
+    }
+  }
+
+  /* Cinta que se desplaza sin fin. La distancia la fija el componente. */
+  .marquee-pista {
+    animation: marquee var(--marquee-duracion, 40s) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.forzar-movimiento) .marquee-pista {
+      animation: none;
+    }
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* -50% porque la lista se renderiza duplicada: al llegar a la mitad, el
+       segundo juego está exactamente donde arrancó el primero. */
+    transform: translateX(-50%);
+  }
+}
